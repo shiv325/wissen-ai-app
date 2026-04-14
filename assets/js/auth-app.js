@@ -26,6 +26,7 @@ const $empBatch       = document.getElementById('empBatch');
 const $scheduleInfo   = document.getElementById('scheduleInfo');
 const $authSection    = document.getElementById('authSection');
 const $employeeInfo   = document.getElementById('employeeInfo');
+const $logoutBtn      = document.getElementById('logoutBtn');
 
 // ── Init ───────────────────────────────────────────────
 (async function init() {
@@ -37,8 +38,10 @@ const $employeeInfo   = document.getElementById('employeeInfo');
     return;
   }
   
-  // Set date default to today
-  const today = new Date().toISOString().split('T')[0];
+  // Set date default to tomorrow for testing
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const today = tomorrow.toISOString().split('T')[0];
   $datePicker.value = today;
   $datePicker.min   = today;
   state.selectedDate = today;
@@ -291,7 +294,7 @@ async function confirmBooking() {
   btn.disabled = true;
 
   try {
-    const response = await fetch(`${API_BASE}/book-confirm.php`, {
+    const response = await fetch(`${API_BASE}/book.php`, {
       method: 'POST',
       headers: { 
         'Content-Type': 'application/json',
@@ -300,26 +303,27 @@ async function confirmBooking() {
       body: JSON.stringify({ 
         employee_id: user.id, 
         seat_id: seat.id, 
-        date 
+        date: date
       }),
     });
     
     const data = await response.json();
     
     if (data.success) {
-      toast(`📧 Booking confirmation sent to ${user.email}`, 'success');
-      toast(`⏰ Confirmation expires in 15 minutes`, 'info');
+      toast(`✅ Seat booked successfully!`, 'success');
+      setTimeout(() => {
+        window.location.reload();
+      }, 1500);
     } else {
       toast(`❌ ${data.error}`, 'error');
     }
   } catch (error) {
-    console.error('Booking request failed:', error);
-    toast('❌ Network error. Please try again.', 'error');
+    toast('Network error during booking', 'error');
+  } finally {
+    btn.textContent = 'Confirm Booking';
+    btn.disabled = false;
+    closeModal();
   }
-
-  btn.textContent = 'Confirm Booking';
-  btn.disabled = false;
-  closeModal();
 }
 
 // ── My Bookings ────────────────────────────────────────
