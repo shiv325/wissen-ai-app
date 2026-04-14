@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Simple Registration</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .form-group { margin: 10px 0; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, select { width: 300px; padding: 8px; margin-bottom: 10px; border: 1px solid #ccc; }
+        button { padding: 10px 20px; background: #007bff; color: white; border: none; cursor: pointer; }
+        .result { margin-top: 10px; padding: 10px; border-radius: 4px; }
+        .result.success { background: #d4edda; border-color: #c3e6cb; }
+        .result.error { background: #f8d7da; border-color: #f5c6cb; }
+        pre { background: #f8f9fa; padding: 10px; border-radius: 4px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Test Simple Registration</h1>
+    
+    <form id="regForm" method="POST" action="/wissen-ai-app/register-simple.php">
+        <div class="form-group">
+            <label for="name">Name:</label>
+            <input type="text" id="name" name="name" value="Test User" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" value="test4@example.com" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="password">Password:</label>
+            <input type="password" id="password" name="password" value="password123" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="confirm_password">Confirm Password:</label>
+            <input type="password" id="confirm_password" name="confirm_password" value="password123" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="batch">Batch:</label>
+            <select id="batch" name="batch">
+                <option value="1">Batch 1</option>
+                <option value="2">Batch 2</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="squad_id">Squad ID:</label>
+            <input type="number" id="squad_id" name="squad_id" value="1">
+        </div>
+        
+        <button type="submit">Register</button>
+    </form>
+    
+    <div class="result">
+        <h3>🔍 Debug Information:</h3>
+        <p><strong>Form Method:</strong> <span id="formMethod">POST</span></p>
+        <p><strong>Form Action:</strong> <span id="formAction">/wissen-ai-app/register-simple.php</span></p>
+        <p><strong>Response:</strong> <pre id="response">Waiting for submission...</pre></p>
+    </div>
+
+    <script>
+        document.getElementById('regForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Update debug info
+            document.getElementById('formMethod').textContent = e.target.method;
+            document.getElementById('formAction').textContent = e.target.action;
+            
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+            
+            // Show request headers
+            document.getElementById('response').textContent = 'Submitting form...';
+            
+            // Send request
+            fetch('/wissen-ai-app/register-simple.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.text())
+            .then(text => {
+                const responseDiv = document.getElementById('response');
+                responseDiv.className = text.includes('success') ? 'result success' : 'result error';
+                responseDiv.innerHTML = `<pre>${text}</pre>`;
+            })
+            .catch(error => {
+                document.getElementById('response').className = 'result error';
+                document.getElementById('response').textContent = 'Network Error: ' + error.message;
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Registration Form</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .form-group { margin: 10px 0; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, select { width: 300px; padding: 8px; margin-bottom: 10px; border: 1px solid #ccc; }
+        button { padding: 10px 20px; background: #007bff; color: white; border: none; cursor: pointer; margin-top: 10px; }
+        .debug { background: #f8f9fa; border: 1px solid #dee2e6; padding: 15px; margin: 10px 0; border-radius: 5px; }
+        .success { color: #155724; }
+        .error { color: #721c24; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Registration Form Debug Test</h1>
+    
+    <form id="regForm" method="POST" action="/wissen-ai-app/api/auth/register.php">
+        <div class="form-group">
+            <label for="name">Name:</label>
+            <input type="text" id="name" name="name" value="Test User" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" value="test2@example.com" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="password">Password:</label>
+            <input type="password" id="password" name="password" value="password123" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="confirm_password">Confirm Password:</label>
+            <input type="password" id="confirm_password" name="confirm_password" value="password123" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="batch">Batch:</label>
+            <select id="batch" name="batch">
+                <option value="1">Batch 1</option>
+                <option value="2">Batch 2</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="squad_id">Squad ID:</label>
+            <input type="number" id="squad_id" name="squad_id" value="1">
+        </div>
+        
+        <button type="submit">Register Test User</button>
+    </form>
+    
+    <div class="debug">
+        <h3>🔍 Debug Information:</h3>
+        <p><strong>Form Method:</strong> <span id="formMethod">POST</span></p>
+        <p><strong>Form Action:</strong> <span id="formAction">/wissen-ai-app/api/auth/register.php</span></p>
+        <p><strong>Request Headers:</strong> <span id="requestHeaders">Checking...</span></p>
+        <p><strong>Response:</strong> <pre id="response">Waiting for submission...</pre></p>
+    </div>
+
+    <script>
+        document.getElementById('regForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Update debug info
+            document.getElementById('formMethod').textContent = e.target.method;
+            document.getElementById('formAction').textContent = e.target.action;
+            
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+            
+            // Show request headers
+            document.getElementById('requestHeaders').textContent = 
+                'Content-Type: application/json (will be sent via fetch)';
+            
+            // Send request
+            fetch('/wissen-ai-app/api/auth/register.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => {
+                return response.text().then(function(text) {
+                    const responseDiv = document.getElementById('response');
+                    var hasSuccess = text.indexOf('success') !== -1;
+                    responseDiv.className = hasSuccess ? 'debug success' : 'debug error';
+                    responseDiv.textContent = text;
+                });
+            })
+            .catch(error => {
+                document.getElementById('response').className = 'debug error';
+                document.getElementById('response').textContent = 'Network Error: ' + error.message;
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Final System Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; line-height: 1.6; }
+        .test-section { margin: 20px 0; padding: 20px; border: 1px solid #ddd; border-radius: 8px; }
+        .success { color: #28a745; }
+        .error { color: #dc3545; }
+        .pending { color: #ffc107; }
+        button { padding: 10px 15px; margin: 5px; background: #007bff; color: white; border: none; cursor: pointer; }
+        .result { margin-top: 10px; padding: 10px; border-radius: 4px; }
+        .result.success { background: #d4edda; border-color: #c3e6cb; }
+        .result.error { background: #f8d7da; border-color: #f5c6cb; }
+    </style>
+</head>
+<body>
+    <h1>🚀 SmartSeat Final System Test</h1>
+    
+    <div class="test-section">
+        <h2>📊 Database Connection</h2>
+        <button onclick="testDatabase()">Test Database</button>
+        <div id="dbResult" class="result">Click to test...</div>
+    </div>
+    
+    <div class="test-section">
+        <h2>🔐 Authentication Test</h2>
+        <button onclick="testAuth()">Test Auth API</button>
+        <div id="authResult" class="result">Click to test...</div>
+    </div>
+    
+    <div class="test-section">
+        <h2>📝 Registration Test</h2>
+        <button onclick="testRegistration()">Test Registration</button>
+        <div id="regResult" class="result">Click to test...</div>
+    </div>
+    
+    <div class="test-section">
+        <h2>🎯 Quick Actions</h2>
+        <button onclick="window.location.href='/wissen-ai-app/auth.html'">🔗 Go to Registration</button>
+        <button onclick="window.location.href='/wissen-ai-app/index.html'">🏠 Go to Main App</button>
+        <button onclick="window.location.href='/wissen-ai-app/clear-user-web.html'">🗑️ Clear Test User</button>
+    </div>
+
+    <script>
+        async function testDatabase() {
+            document.getElementById('dbResult').innerHTML = '<span class="pending">Testing...</span>';
+            try {
+                const response = await fetch('/wissen-ai-app/simple-test.php');
+                const text = await response.text();
+                document.getElementById('dbResult').innerHTML = `<span class="success">✅ ${text}</span>`;
+            } catch (error) {
+                document.getElementById('dbResult').innerHTML = `<span class="error">❌ ${error.message}</span>`;
+            }
+        }
+        
+        async function testAuth() {
+            document.getElementById('authResult').innerHTML = '<span class="pending">Testing...</span>';
+            try {
+                const response = await fetch('/wissen-ai-app/api/auth/me.php');
+                const data = await response.json();
+                document.getElementById('authResult').innerHTML = `<span class="success">✅ Auth API working - ${data.authenticated ? 'Logged in' : 'Not logged in'}</span>`;
+            } catch (error) {
+                document.getElementById('authResult').innerHTML = `<span class="error">❌ ${error.message}</span>`;
+            }
+        }
+        
+        async function testRegistration() {
+            document.getElementById('regResult').innerHTML = '<span class="pending">Testing...</span>';
+            try {
+                const response = await fetch('/wissen-ai-app/api/auth/register.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: name,
+                        email: email,
+                        password: password,
+                        confirm_password: confirmPassword,
+                        batch: batch,
+                        squad_id: squadId
+                    })
+                });
+                const data = await response.json();
+                document.getElementById('regResult').innerHTML = `<span class="${data.success ? 'success' : 'error'}">✅ ${data.success ? 'SUCCESS' : data.error}</span>`;
+            } catch (error) {
+                document.getElementById('regResult').innerHTML = `<span class="error">❌ ${error.message}</span>`;
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Fixed Registration Form</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .form-group { margin: 10px 0; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, select { width: 300px; padding: 8px; margin-bottom: 10px; border: 1px solid #ccc; }
+        button { padding: 10px 20px; background: #007bff; color: white; border: none; cursor: pointer; }
+        .success { color: #28a745; font-weight: bold; }
+        .error { color: #dc3545; }
+    </style>
+</head>
+<body>
+    <h1>🔧 Fixed Registration Form</h1>
+    <p>This form fixes the JSON parsing issue by ensuring all variables are properly defined before use.</p>
+    
+    <form id="regForm" onsubmit="return handleRegistration(event)">
+        <div class="form-group">
+            <label for="name">Name:</label>
+            <input type="text" id="name" name="name" value="Test User" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" value="test3@example.com" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="password">Password:</label>
+            <input type="password" id="password" name="password" value="password123" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="confirm_password">Confirm Password:</label>
+            <input type="password" id="confirm_password" name="confirm_password" value="password123" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="batch">Batch:</label>
+            <select id="batch" name="batch">
+                <option value="1">Batch 1</option>
+                <option value="2">Batch 2</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="squad_id">Squad ID:</label>
+            <input type="number" id="squad_id" name="squad_id" value="1">
+        </div>
+        
+        <button type="submit">Register</button>
+    </form>
+    
+    <div id="result"></div>
+
+    <script>
+        function handleRegistration(event) {
+            event.preventDefault();
+            
+            // Get all form values properly
+            const name = document.getElementById('name').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirm_password').value;
+            const batch = parseInt(document.getElementById('batch').value);
+            const squadId = parseInt(document.getElementById('squad_id').value) || null;
+            
+            // Validate
+            if (!name || !email || !password || !confirmPassword) {
+                showResult('Please fill all required fields', 'error');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                showResult('Passwords do not match', 'error');
+                return;
+            }
+            
+            if (!batch || ![1, 2].includes(batch)) {
+                showResult('Please select a valid batch', 'error');
+                return;
+            }
+            
+            // Create data object with all values defined
+            const data = {
+                name: name,
+                email: email,
+                password: password,
+                confirm_password: confirmPassword,
+                batch: batch,
+                squad_id: squadId
+            };
+            
+            showResult('Registering...', 'pending');
+            
+            fetch('/wissen-ai-app/api/auth/register.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showResult('✅ Registration successful! Redirecting...', 'success');
+                    setTimeout(() => {
+                        window.location.href = '/wissen-ai-app/index.html';
+                    }, 1500);
+                } else {
+                    showResult('❌ ' + data.error, 'error');
+                }
+            })
+            .catch(error => {
+                showResult('❌ Network error: ' + error.message, 'error');
+            });
+        }
+        
+        function showResult(message, type) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.className = 'result ' + type;
+            resultDiv.innerHTML = message;
+        }
+    </script>
+</body>
+</html>
